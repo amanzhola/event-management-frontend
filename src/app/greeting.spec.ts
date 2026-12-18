@@ -33,3 +33,29 @@ describe('Greeting', () => {
     expect(anotherService).toBe(service);
   });
 });
+
+describe('Greeting with useFactory', () => {
+
+  it('should call factory only once', () => {
+    let creationCount = 0;
+
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: GREETING_SERVICE,
+          useFactory: () => {
+            creationCount++;
+            return new Greeting();
+          }
+        }
+      ]
+    });
+
+    const service1 = TestBed.inject(GREETING_SERVICE);
+    const service2 = TestBed.inject(GREETING_SERVICE);
+
+    expect(service1).toBe(service2);
+    expect(creationCount).toBe(1);
+  });
+
+});
