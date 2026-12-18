@@ -1,20 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { Greeting } from './greeting';
+import { GreetingService, GREETING_SERVICE } from './greeting.service';
 
 describe('Greeting', () => {
-  let service: Greeting;
+  let service: GreetingService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
+       providers: [
         {
-          provide: Greeting,
+          provide: GREETING_SERVICE,
           useClass: Greeting
         }
       ]
     });
-
-    service = TestBed.inject(Greeting);
+    service = TestBed.inject(GREETING_SERVICE);
   });
 
   it('should be created', () => {
