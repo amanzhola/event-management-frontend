@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Greeting } from './greeting';
 import { GreetingService, GREETING_SERVICE } from './greeting.service';
+import { GREETING_FACTORY } from './greeting.factory';
 
 describe('Greeting', () => {
   let service: GreetingService;
@@ -56,6 +57,37 @@ describe('Greeting with useFactory', () => {
 
     expect(service1).toBe(service2);
     expect(creationCount).toBe(1);
+  });
+
+});
+
+describe('Greeting factory function', () => {
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: GREETING_FACTORY,
+          useValue: () => new Greeting()
+        }
+      ]
+    });
+  });
+
+  it('should return the same factory function', () => {
+    const factory1 = TestBed.inject(GREETING_FACTORY);
+    const factory2 = TestBed.inject(GREETING_FACTORY);
+
+    expect(factory1).toBe(factory2);
+  });
+
+  it('should create a new service instance on each call', () => {
+    const factory = TestBed.inject(GREETING_FACTORY);
+
+    const service1 = factory();
+    const service2 = factory();
+
+    expect(service1).not.toBe(service2);
   });
 
 });
