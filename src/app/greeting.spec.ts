@@ -2,6 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { Greeting } from './greeting';
 import { GreetingService, GREETING_SERVICE } from './greeting.service';
 import { GREETING_FACTORY } from './greeting.factory';
+import { Component, inject } from '@angular/core';
+
+@Component({
+  selector: 'app-greeting-test',
+  template: '',
+  providers: [
+    {
+      provide: GREETING_SERVICE,
+      useClass: Greeting
+    }
+  ]
+})
+class GreetingTestComponent {
+
+  readonly service1 = inject(GREETING_SERVICE);
+  readonly service2 = inject(GREETING_SERVICE);
+
+}
 
 describe('Greeting', () => {
   let service: GreetingService;
@@ -88,6 +106,39 @@ describe('Greeting factory function', () => {
     const service2 = factory();
 
     expect(service1).not.toBe(service2);
+  });
+
+});
+
+describe('Greeting component scope', () => {
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [GreetingTestComponent]
+    });
+  });
+
+  it('should share service within the same component', () => {
+    const fixture = TestBed.createComponent(
+      GreetingTestComponent
+    );
+
+    const component = fixture.componentInstance;
+
+    expect(component.service1).toBe(component.service2);
+  });
+
+  it('should create separate services for different components', () => {
+    const fixture1 = TestBed.createComponent(
+      GreetingTestComponent
+    );
+
+    const fixture2 = TestBed.createComponent(
+      GreetingTestComponent
+    );
+
+    expect(fixture1.componentInstance.service1)
+      .not.toBe(fixture2.componentInstance.service1);
   });
 
 });
