@@ -1,3 +1,52 @@
 
 <h1>{{ greeting }}</h1>
 
+<h2>Event Management</h2>
+
+<p>Total events: {{ eventCount() }}</p>
+
+<button
+  type="button"
+  [disabled]="loading()"
+  (click)="loadEvents()">
+  Load events
+</button>
+
+<button
+  type="button"
+  [disabled]="loading()"
+  (click)="addSampleEvent()">
+  Add sample event
+</button>
+
+@if (loading()) {
+  <p>Loading...</p>
+}
+
+@if (error(); as message) {
+  <p>{{ message }}</p>
+}
+
+@for (event of events(); track event.id) {
+
+  <article>
+
+    <h3>{{ event.title }}</h3>
+
+    <p>ID: {{ event.id }}</p>
+
+    <button
+      type="button"
+      [disabled]="loading()"
+      (click)="deleteEvent(event.id)">
+      Delete
+    </button>
+
+  </article>
+
+} @empty {
+
+  <p>No events yet.</p>
+
+}
+
