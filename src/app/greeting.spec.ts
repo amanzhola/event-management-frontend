@@ -2,7 +2,51 @@ import { TestBed } from '@angular/core/testing';
 import { Greeting } from './greeting';
 import { GreetingService, GREETING_SERVICE } from './greeting.service';
 import { GREETING_FACTORY } from './greeting.factory';
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  Injectable,
+  OnDestroy,
+  inject
+} from '@angular/core';
+import { By } from '@angular/platform-browser';
+
+@Injectable()
+class LifecycleGreeting extends Greeting implements OnDestroy {
+
+  destroyed = false;
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+  }
+
+}
+
+@Component({
+  selector: 'app-greeting-child',
+  template: ''
+})
+class GreetingChildComponent {
+
+  readonly service = inject(GREETING_SERVICE);
+
+}
+
+@Component({
+  selector: 'app-greeting-parent',
+  imports: [GreetingChildComponent],
+  template: '<app-greeting-child />',
+  providers: [
+    {
+      provide: GREETING_SERVICE,
+      useClass: LifecycleGreeting
+    }
+  ]
+})
+class GreetingParentComponent {
+
+  readonly service = inject(GREETING_SERVICE);
+
+}
 
 @Component({
   selector: 'app-greeting-test',
@@ -139,6 +183,70 @@ describe('Greeting component scope', () => {
 
     expect(fixture1.componentInstance.service1)
       .not.toBe(fixture2.componentInstance.service1);
+  });
+
+});
+
+
+describe('Greeting injector hierarchy and lifecycle', () => {
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        GreetingParentComponent,
+        GreetingChildComponent
+      ],
+      providers: [
+        {
+          provide: GREETING_SERVICE,
+          useClass: Greeting
+        }
+      ]
+    });
+  });
+
+  it('should inherit service from parent component', () => {
+    const fixture = TestBed.createComponent(
+      GreetingParentComponent
+    );
+
+    fixture.detectChanges();
+
+    const parent = fixture.componentInstance;
+
+    const child = fixture.debugElement
+      .query(By.directive(GreetingChildComponent))
+      .componentInstance as GreetingChildComponent;
+
+    expect(child.service).toBe(parent.service);
+  });
+
+  it('should prefer local service over global service', () => {
+    const globalService = TestBed.inject(GREETING_SERVICE);
+
+    const fixture = TestBed.createComponent(
+      GreetingParentComponent
+    );
+
+    const localService = fixture.componentInstance.service;
+
+    expect(localService).not.toBe(globalService);
+    expect(localService).toBeInstanceOf(LifecycleGreeting);
+  });
+
+  it('should destroy local service with component', () => {
+    const fixture = TestBed.createComponent(
+      GreetingParentComponent
+    );
+
+    const service =
+      fixture.componentInstance.service as LifecycleGreeting;
+
+    expect(service.destroyed).toBe(false);
+
+    fixture.destroy();
+
+    expect(service.destroyed).toBe(true);
   });
 
 });
