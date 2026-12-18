@@ -26,4 +26,10 @@ describe('Greeting', () => {
       'Hello Angular from Greeting Service!'
     );
   });
+
+  it('should return the same service instance', () => {
+    const anotherService = TestBed.inject(GREETING_SERVICE);
+
+    expect(anotherService).toBe(service);
+  });
 });
