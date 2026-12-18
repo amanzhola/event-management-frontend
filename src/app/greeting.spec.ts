@@ -5,7 +5,15 @@ describe('Greeting', () => {
   let service: Greeting;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: Greeting,
+          useClass: Greeting
+        }
+      ]
+    });
+
     service = TestBed.inject(Greeting);
   });
 
