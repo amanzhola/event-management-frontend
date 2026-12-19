@@ -1,57 +1,108 @@
+<header class="page-header">
 
-<h1>{{ greeting }}</h1>
+  <h1>{{ greeting }}</h1>
 
-<h2>Event Management</h2>
+  <h2>Event Management</h2>
 
-<p>Total events: {{ eventCount() }}</p>
+</header>
 
-<input
-  #searchInput
-  type="search"
-  aria-label="Search events"
-  placeholder="Search events..."
-  [value]="searchQuery()"
-  (input)="setSearchQuery(searchInput.value)"
->
+<main>
 
-<p>Found events: {{ filteredEventCount() }}</p>
+  <section
+    class="statistics"
+    aria-label="Event statistics">
 
-<button
-  type="button"
-  [disabled]="loading()"
-  (click)="loadEvents()">
-  Load events
-</button>
+    <div class="stat-card">
+      <span class="stat-label">Total events:</span>
+      <strong class="stat-value">{{ eventCount() }}</strong>
+    </div>
 
-<button
-  type="button"
-  [disabled]="loading()"
-  (click)="addSampleEvent()">
-  Add sample event
-</button>
+    <div class="stat-card">
+      <span class="stat-label">Found events:</span>
+      <strong class="stat-value found">
+        {{ filteredEventCount() }}
+      </strong>
+    </div>
 
-@if (loading()) {
-  <p>Loading...</p>
-}
+  </section>
 
-@if (error(); as message) {
-  <p>{{ message }}</p>
-}
+  <section
+    class="toolbar"
+    aria-label="Event controls">
 
-@for (event of filteredEvents(); track event.id) {
+    <div class="actions">
 
-  <app-event-card
-    [event]="event"
-    [loading]="loading()"
-    (deleteRequested)="deleteEvent($event)">
-  </app-event-card>
+      <button
+        class="secondary-button"
+        type="button"
+        [disabled]="loading()"
+        (click)="loadEvents()">
+        Load events
+      </button>
 
-} @empty {
+      <button
+        class="primary-button"
+        type="button"
+        [disabled]="loading()"
+        (click)="addSampleEvent()">
+        Add sample event
+      </button>
 
-   @if (eventCount() === 0) {
-    <p>No events yet.</p>
-  } @else {
-    <p>No matching events.</p>
+    </div>
+
+    <input
+      #searchInput
+      type="search"
+      aria-label="Search events"
+      placeholder="Search events..."
+      [value]="searchQuery()"
+      (input)="setSearchQuery(searchInput.value)"
+    >
+
+  </section>
+
+  @if (loading()) {
+    <p class="status-message" role="status">
+      Loading...
+    </p>
   }
-}
 
+  @if (error(); as message) {
+    <p class="error-message" role="alert">
+      {{ message }}
+    </p>
+  }
+
+  <section
+    class="events-grid"
+    aria-label="Events">
+
+    @for (event of filteredEvents(); track event.id) {
+
+      <app-event-card
+        [event]="event"
+        [loading]="loading()"
+        (deleteRequested)="deleteEvent($event)">
+      </app-event-card>
+
+    } @empty {
+
+      <div class="empty-state">
+
+        @if (eventCount() === 0) {
+
+          <p>No events yet.</p>
+
+        } @else {
+
+          <p>No matching events.</p>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</main>

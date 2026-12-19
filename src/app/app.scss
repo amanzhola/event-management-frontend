@@ -1,54 +1,237 @@
-
 :host {
   display: block;
-  max-width: 800px;
-  margin: 32px auto;
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 24px;
-  font-family: Arial, sans-serif;
-  color: #1e293b;
 }
 
-h1 {
-  font-size: 18px;
-  color: #64748b;
+.page-header {
+  padding: 28px;
+  margin-bottom: 24px;
+
+  color: white;
+
+  background: linear-gradient(
+    135deg,
+    #1e3a8a,
+    #2563eb
+  );
+
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: #dbeafe;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
 }
 
-h2 {
-  font-size: 32px;
-  color: #1d4ed8;
+.statistics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  padding: 20px;
+
+  background-color: var(--color-surface);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-card);
+}
+
+.stat-label {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.stat-value {
+  color: var(--color-primary-dark);
+  font-size: 2rem;
+  font-weight: 700;
+
+  &.found {
+    color: var(--color-success);
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  padding: 20px;
+  margin-bottom: 24px;
+
+  background-color: var(--color-surface);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-card);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 button {
-  padding: 10px 16px;
-  margin: 4px 8px 4px 0;
+  min-height: 44px;
+  padding: 10px 20px;
+
   border: none;
-  border-radius: 6px;
-  background-color: #2563eb;
-  color: white;
-  font-size: 14px;
+  border-radius: var(--radius-small);
+
+  font-weight: 600;
   cursor: pointer;
+
+  transition:
+    background-color var(--transition-duration) ease,
+    transform var(--transition-duration) ease,
+    opacity var(--transition-duration) ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.primary-button {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.secondary-button {
+  background-color: #e0e7ff;
+  color: #1e40af;
+}
+
+@media (hover: hover) {
+  .primary-button:hover:not(:disabled) {
+    background-color: var(--color-primary-dark);
+  }
+
+  .secondary-button:hover:not(:disabled) {
+    background-color: #c7d2fe;
+  }
 }
 
 input[type='search'] {
   display: block;
-  box-sizing: border-box;
   width: 100%;
+  min-height: 48px;
+
   padding: 12px 16px;
-  margin: 16px 0;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+
   font-size: 16px;
-  background-color: white;
-  color: #1e293b;
+
+  background-color: var(--color-surface);
+  color: var(--color-text);
+
+  &::placeholder {
+    color: var(--color-muted);
+  }
+
+  &:focus {
+    border-color: var(--color-primary);
+  }
 }
 
-input[type='search']:focus {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+.events-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(280px, 1fr));
+
+  gap: 20px;
+  align-items: stretch;
 }
 
+.empty-state {
+  grid-column: 1 / -1;
+
+  padding: 40px 20px;
+
+  text-align: center;
+  color: var(--color-muted);
+
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-large);
+
+  p {
+    margin: 0;
+  }
+}
+
+.status-message,
+.error-message {
+  padding: 12px 16px;
+  border-radius: var(--radius-small);
+}
+
+.status-message {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.error-message {
+  background-color: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+@media (max-width: 600px) {
+  :host {
+    padding: 12px;
+  }
+
+  .page-header {
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .statistics {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px;
+  }
+
+  .toolbar {
+    padding: 14px;
+  }
+
+  .actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .events-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}

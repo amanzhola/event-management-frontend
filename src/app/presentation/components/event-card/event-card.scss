@@ -1,27 +1,143 @@
 :host {
   display: block;
+  min-width: 0;
 }
 
 article {
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  padding: 20px;
+
+  background-color: var(--color-surface);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-large);
+
+  box-shadow: var(--shadow-card);
+
+  overflow-wrap: anywhere;
+
+  animation: card-enter 250ms ease-out;
+
+  transition:
+    transform var(--transition-duration) ease,
+    box-shadow var(--transition-duration) ease;
+}
+
+header {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+
+  border-bottom: 1px solid #e2e8f0;
+
+  h3 {
+    margin: 0 0 6px;
+
+    font-size: 1.25rem;
+    font-weight: 700;
+
+    color: var(--color-text);
+  }
+
+  p {
+    margin: 0;
+
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+}
+
+article > p {
+  margin: 0 0 16px;
+
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+
+  gap: 8px 16px;
+  margin: 0 0 20px;
+}
+
+dt {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+footer {
+  margin-top: auto;
 }
 
 button {
+  width: 100%;
+  min-height: 44px;
+
   padding: 10px 16px;
-  margin: 4px 8px 4px 0;
+
   border: none;
-  border-radius: 6px;
-  background-color: #dc2626;
-  color: white;
-  font-size: 14px;
+  border-radius: var(--radius-small);
+
+  background-color: var(--color-danger-light);
+  color: var(--color-danger);
+
+  font-weight: 600;
   cursor: pointer;
+
+  transition:
+    background-color var(--transition-duration) ease,
+    transform var(--transition-duration) ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+@media (hover: hover) {
+  article:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+      0 10px 24px rgba(15, 23, 42, 0.12);
+  }
+
+  button:hover:not(:disabled) {
+    background-color: #fecaca;
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  article {
+    padding: 16px;
+  }
 }

@@ -75,7 +75,13 @@ describe('App', () => {
 
     await fixture.whenStable();
 
-    expect(compiled.textContent).toContain('Total events: 1');
+    expect(
+      compiled.querySelector('.stat-label')?.textContent?.trim()
+    ).toBe('Total events:');
+
+    expect(
+      compiled.querySelector('.stat-value')?.textContent?.trim()
+    ).toBe('1');
 
     expect(compiled.querySelector('article h3')?.textContent)
       .toContain('Team Meeting');
