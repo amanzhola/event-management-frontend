@@ -1,21 +1,159 @@
 <main>
 
   <section
+    class="create-panel"
+    aria-label="Create event">
+
+    <h3>
+      <mat-icon>event</mat-icon>
+      Create event
+    </h3>
+
+    <form
+      [formGroup]="eventForm"
+      (ngSubmit)="createEvent()">
+
+      <mat-form-field appearance="outline">
+
+        <mat-label>Event title</mat-label>
+
+        <input
+          matInput
+          formControlName="title"
+          required
+          placeholder="Enter event title">
+
+        @if (eventForm.controls.title.hasError('required')) {
+          <mat-error>
+            Event title is required.
+          </mat-error>
+        }
+
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+
+        <mat-label>Description</mat-label>
+
+        <textarea
+          matInput
+          formControlName="description"
+          rows="3"
+          placeholder="Enter event description">
+        </textarea>
+
+      </mat-form-field>
+
+      <div class="date-fields">
+
+        <mat-form-field appearance="outline">
+
+          <mat-label>Start date and time</mat-label>
+
+          <input
+            matInput
+            #startInput
+            type="datetime-local"
+            formControlName="startAt"
+            (click)="startInput.showPicker()"
+            required>
+
+          <mat-error>
+            Start date and time is required.
+          </mat-error>
+
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+
+          <mat-label>End date and time</mat-label>
+
+          <input
+            matInput
+            #endInput
+            type="datetime-local"
+            formControlName="endAt"
+            (click)="endInput.showPicker()"
+            required>
+
+          <mat-error>
+            End date and time is required.
+          </mat-error>
+
+        </mat-form-field>
+
+      </div>
+
+      @if (
+        eventForm.hasError('invalidDateRange') &&
+        (eventForm.dirty || eventForm.touched)
+      ) {
+
+        <p class="error-message" role="alert">
+          Event end time must be after start time.
+        </p>
+
+      }
+
+      @if (eventForm.hasError('invalidDates')) {
+
+        <p class="error-message" role="alert">
+          Event dates must be valid.
+        </p>
+
+      }
+
+      <div class="actions">
+
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="loading()">
+
+          <mat-icon>add</mat-icon>
+          Create event
+
+        </button>
+
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="loading()"
+          (click)="resetForm()">
+
+          <mat-icon>refresh</mat-icon>
+          Reset
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <section
     class="statistics"
     aria-label="Event statistics">
 
     <div class="stat-card">
+
       <span class="stat-label">Total events:</span>
+
       <strong class="stat-value">
         {{ eventCount() }}
       </strong>
+
     </div>
 
     <div class="stat-card">
+
       <span class="stat-label">Found events:</span>
+
       <strong class="stat-value found">
         {{ filteredEventCount() }}
       </strong>
+
     </div>
 
   </section>
@@ -37,17 +175,6 @@
 
       </button>
 
-      <button
-        mat-flat-button
-        type="button"
-        [disabled]="loading()"
-        (click)="addSampleEvent()">
-
-        <mat-icon>add</mat-icon>
-        Add sample event
-
-      </button>
-
     </div>
 
     <mat-form-field appearance="outline">
@@ -63,8 +190,7 @@
         aria-label="Search events"
         placeholder="Search events..."
         [value]="searchQuery()"
-        (input)="setSearchQuery(searchInput.value)"
-      >
+        (input)="setSearchQuery(searchInput.value)">
 
     </mat-form-field>
 

@@ -1,5 +1,7 @@
-
-import { TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed
+} from '@angular/core/testing';
 
 import { EventsPage } from './events-page';
 
@@ -9,106 +11,213 @@ import {
 
 describe('EventsPage', () => {
 
+  let fixture: ComponentFixture<EventsPage>;
+  let element: HTMLElement;
+
   beforeEach(async () => {
 
     await TestBed.configureTestingModule({
+
       imports: [EventsPage],
+
       providers: [
         ...EVENT_PROVIDERS
       ]
+
     }).compileComponents();
 
+    fixture = TestBed.createComponent(EventsPage);
+
+    await fixture.whenStable();
+
+    element = fixture.nativeElement as HTMLElement;
   });
+
+  function setField(
+    name: string,
+    value: string
+  ): void {
+
+    const field = element.querySelector<
+      HTMLInputElement | HTMLTextAreaElement
+    >(`[formControlName="${name}"]`)!;
+
+    field.value = value;
+
+    field.dispatchEvent(
+      new Event('input', { bubbles: true })
+    );
+  }
+
+  function fillValidForm(
+    title = 'Project Review'
+  ): void {
+
+    setField('title', title);
+
+    setField(
+      'description',
+      'Discuss project progress'
+    );
+
+    setField(
+      'startAt',
+      '2026-12-21T10:00'
+    );
+
+    setField(
+      'endAt',
+      '2026-12-21T11:00'
+    );
+  }
+
+  async function submitForm(): Promise<void> {
+
+    await fixture.whenStable();
+
+    const form = element.querySelector('form')!;
+
+    form.dispatchEvent(
+      new Event('submit', {
+        bubbles: true,
+        cancelable: true
+      })
+    );
+
+    await fixture.whenStable();
+  }
 
   it('should create the EventsPage', () => {
 
-    const fixture = TestBed.createComponent(EventsPage);
-
     expect(fixture.componentInstance).toBeTruthy();
-
   });
 
-  it('should add and display an event', async () => {
+  it('should create an event from the form', async () => {
 
-    const fixture = TestBed.createComponent(EventsPage);
+    fillValidForm();
 
-    await fixture.whenStable();
+    await submitForm();
 
-    const compiled = fixture.nativeElement as HTMLElement;
+    expect(
+      element.querySelector('article h3')?.textContent
+    ).toContain('Project Review');
 
-    const buttons = compiled.querySelectorAll('button');
+    expect(element.textContent)
+      .toContain('Discuss project progress');
 
-    const addButton = Array.from(buttons).find(
-      button => button.textContent?.includes('Add sample event')
+    expect(
+      element.querySelector('.stat-value')
+        ?.textContent?.trim()
+    ).toBe('1');
+  });
+
+  it('should reject an empty form', async () => {
+
+    await submitForm();
+
+    expect(
+      element.querySelectorAll('article').length
+    ).toBe(0);
+
+    expect(element.textContent)
+      .toContain('Event title is required.');
+  });
+
+  it('should reject a whitespace-only title', async () => {
+
+    fillValidForm('   ');
+
+    await submitForm();
+
+    expect(
+      element.querySelectorAll('article').length
+    ).toBe(0);
+
+    expect(element.textContent)
+      .toContain('Event title is required.');
+  });
+
+  it('should reject an invalid date range', async () => {
+
+    fillValidForm();
+
+    setField(
+      'endAt',
+      '2026-12-21T09:00'
     );
 
-    expect(addButton).toBeDefined();
-
-    addButton!.click();
-
-    await fixture.whenStable();
+    await submitForm();
 
     expect(
-      compiled.querySelector('.stat-label')?.textContent?.trim()
-    ).toBe('Total events:');
+      element.querySelectorAll('article').length
+    ).toBe(0);
+
+    expect(element.textContent)
+      .toContain(
+        'Event end time must be after start time.'
+      );
+  });
+
+  it('should reset the form after creation', async () => {
+
+    fillValidForm();
+
+    await submitForm();
+
+    const title = element.querySelector<HTMLInputElement>(
+      '[formControlName="title"]'
+    )!;
+
+    expect(title.value).toBe('');
 
     expect(
-      compiled.querySelector('.stat-value')?.textContent?.trim()
-    ).toBe('1');
-
-    expect(compiled.querySelector('article h3')?.textContent)
-      .toContain('Team Meeting');
-
+      element.querySelectorAll('article').length
+    ).toBe(1);
   });
 
   it('should filter events using search query', async () => {
-   const fixture = TestBed.createComponent(EventsPage);
 
-   await fixture.whenStable();
+    fillValidForm();
 
-   const compiled = fixture.nativeElement as HTMLElement;
+    await submitForm();
 
-   const addButton = Array.from(
-     compiled.querySelectorAll('button')
-   ).find(
-     button => button.textContent?.includes('Add sample event')
-   )!;
+    const search = element.querySelector<HTMLInputElement>(
+      'input[type="search"]'
+    )!;
 
-   addButton.click();
+    search.value = 'unknown';
 
-   await fixture.whenStable();
+    search.dispatchEvent(
+      new Event('input', { bubbles: true })
+    );
 
-   const input = compiled.querySelector(
-     'input[type="search"]'
-   ) as HTMLInputElement;
+    await new Promise<void>(
+      resolve => setTimeout(resolve, 400)
+    );
 
-   input.value = 'unknown';
-   input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
 
-   await new Promise<void>(
-     resolve => setTimeout(resolve, 400)
-   );
+    expect(
+      element.querySelectorAll('article').length
+    ).toBe(0);
 
-   await fixture.whenStable();
+    expect(element.textContent)
+      .toContain('No matching events.');
 
-   expect(compiled.querySelectorAll('article').length)
-     .toBe(0);
+    search.value = 'PROJECT';
 
-   expect(compiled.textContent)
-     .toContain('No matching events.');
+    search.dispatchEvent(
+      new Event('input', { bubbles: true })
+    );
 
-   input.value = 'TEAM';
-   input.dispatchEvent(new Event('input'));
+    await new Promise<void>(
+      resolve => setTimeout(resolve, 400)
+    );
 
-   await new Promise<void>(
-     resolve => setTimeout(resolve, 400)
-   );
+    await fixture.whenStable();
 
-   await fixture.whenStable();
-
-   expect(compiled.querySelectorAll('article').length)
-     .toBe(1);
-   });
-
+    expect(
+      element.querySelectorAll('article').length
+    ).toBe(1);
+  });
 });
-
