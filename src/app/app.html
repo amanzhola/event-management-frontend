@@ -5,6 +5,17 @@
 
 <p>Total events: {{ eventCount() }}</p>
 
+<input
+  #searchInput
+  type="search"
+  aria-label="Search events"
+  placeholder="Search events..."
+  [value]="searchQuery()"
+  (input)="setSearchQuery(searchInput.value)"
+>
+
+<p>Found events: {{ filteredEventCount() }}</p>
+
 <button
   type="button"
   [disabled]="loading()"
@@ -27,7 +38,7 @@
   <p>{{ message }}</p>
 }
 
-@for (event of events(); track event.id) {
+@for (event of filteredEvents(); track event.id) {
 
   <article>
 
@@ -46,7 +57,10 @@
 
 } @empty {
 
-  <p>No events yet.</p>
-
+   @if (eventCount() === 0) {
+    <p>No events yet.</p>
+  } @else {
+    <p>No matching events.</p>
+  }
 }
 

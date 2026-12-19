@@ -22,6 +22,17 @@ import {
   DeleteEventUseCase
 } from './domain/use-cases/delete-event.use-case';
 
+import {
+  toObservable,
+  toSignal
+} from '@angular/core/rxjs-interop';
+
+import {
+  debounceTime,
+  distinctUntilChanged,
+  map
+} from 'rxjs';
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
@@ -48,6 +59,37 @@ export class App {
   protected readonly loading = signal(false);
 
   protected readonly error = signal<string | null>(null);
+
+  protected readonly searchQuery = signal('');
+
+  private readonly searchQuery$ = toObservable(
+    this.searchQuery
+  ).pipe(
+    map(query => query.trim().toLowerCase()),
+    debounceTime(300),
+    distinctUntilChanged()
+  );	  
+
+  private readonly debouncedSearchQuery = toSignal(
+    this.searchQuery$,
+    { initialValue: '' }
+  );
+
+  protected readonly filteredEvents = computed(() => {
+    const query = this.debouncedSearchQuery();
+
+    return this.events().filter(
+      event => event.title.toLowerCase().includes(query)
+    );
+  });  
+
+  protected readonly filteredEventCount = computed(
+    () => this.filteredEvents().length
+  );
+
+  protected setSearchQuery(query: string): void {
+    this.searchQuery.set(query);
+  }
 
   protected async loadEvents(): Promise<void> {
 

@@ -82,5 +82,54 @@ describe('App', () => {
 
   });
 
+  it('should filter events using search query', async () => {
+   const fixture = TestBed.createComponent(App);
+
+   await fixture.whenStable();
+
+   const compiled = fixture.nativeElement as HTMLElement;
+
+   const addButton = Array.from(
+     compiled.querySelectorAll('button')
+   ).find(
+     button => button.textContent?.includes('Add sample event')
+   )!;
+
+   addButton.click();
+
+   await fixture.whenStable();
+
+   const input = compiled.querySelector(
+     'input[type="search"]'
+   ) as HTMLInputElement;
+
+   input.value = 'unknown';
+   input.dispatchEvent(new Event('input'));
+
+   await new Promise<void>(
+     resolve => setTimeout(resolve, 400)
+   );
+
+   await fixture.whenStable();
+
+   expect(compiled.querySelectorAll('article').length)
+     .toBe(0);
+
+   expect(compiled.textContent)
+     .toContain('No matching events.');
+
+   input.value = 'TEAM';
+   input.dispatchEvent(new Event('input'));
+
+   await new Promise<void>(
+     resolve => setTimeout(resolve, 400)
+   );
+
+   await fixture.whenStable();
+
+   expect(compiled.querySelectorAll('article').length)
+     .toBe(1);
+   });
+
 });
 
