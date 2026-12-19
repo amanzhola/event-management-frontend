@@ -6,7 +6,9 @@
 
     <div class="stat-card">
       <span class="stat-label">Total events:</span>
-      <strong class="stat-value">{{ eventCount() }}</strong>
+      <strong class="stat-value">
+        {{ eventCount() }}
+      </strong>
     </div>
 
     <div class="stat-card">
@@ -25,44 +27,68 @@
     <div class="actions">
 
       <button
-        class="secondary-button"
+        mat-stroked-button
         type="button"
         [disabled]="loading()"
         (click)="loadEvents()">
+
+        <mat-icon>refresh</mat-icon>
         Load events
+
       </button>
 
       <button
-        class="primary-button"
+        mat-flat-button
         type="button"
         [disabled]="loading()"
         (click)="addSampleEvent()">
+
+        <mat-icon>add</mat-icon>
         Add sample event
+
       </button>
 
     </div>
 
-    <input
-      #searchInput
-      type="search"
-      aria-label="Search events"
-      placeholder="Search events..."
-      [value]="searchQuery()"
-      (input)="setSearchQuery(searchInput.value)"
-    >
+    <mat-form-field appearance="outline">
+
+      <mat-label>Search events</mat-label>
+
+      <mat-icon matPrefix>search</mat-icon>
+
+      <input
+        matInput
+        #searchInput
+        type="search"
+        aria-label="Search events"
+        placeholder="Search events..."
+        [value]="searchQuery()"
+        (input)="setSearchQuery(searchInput.value)"
+      >
+
+    </mat-form-field>
 
   </section>
 
   @if (loading()) {
+
+    <mat-progress-bar
+      mode="indeterminate"
+      aria-label="Loading events">
+    </mat-progress-bar>
+
     <p class="status-message" role="status">
       Loading...
     </p>
+
   }
 
   @if (error(); as message) {
+
     <p class="error-message" role="alert">
       {{ message }}
     </p>
+
   }
 
   <section

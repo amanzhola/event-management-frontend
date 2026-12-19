@@ -1,7 +1,10 @@
+<mat-card appearance="outlined">
+
 <article>
 
   <header>
 
+    <mat-icon>event</mat-icon>
     <h3>{{ event().title }}</h3>
 
     <p>ID: {{ event().id }}</p>
@@ -43,13 +46,18 @@
   <footer>
 
     <button
+      mat-stroked-button
       type="button"
       [disabled]="loading()"
       [attr.aria-label]="'Delete event ' + event().id"
       (click)="requestDelete()">
+
+      <mat-icon>delete</mat-icon>
       Delete
+
     </button>
 
   </footer>
 
 </article>
+</mat-card>

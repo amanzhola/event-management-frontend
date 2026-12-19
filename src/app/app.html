@@ -2,7 +2,10 @@
 
   <h1>{{ greeting }}</h1>
 
-  <h2>Event Management</h2>
+  <h2>
+    <mat-icon>event</mat-icon>
+    Event Management
+  </h2>
 
   <nav aria-label="Main navigation">
 
@@ -10,14 +13,20 @@
       routerLink="/events"
       routerLinkActive="active"
       ariaCurrentWhenActive="page">
+
+      <mat-icon>event_note</mat-icon>
       Events
+
     </a>
 
     <a
       routerLink="/about"
       routerLinkActive="active"
       ariaCurrentWhenActive="page">
+
+      <mat-icon>info</mat-icon>
       About
+
     </a>
 
   </nav>

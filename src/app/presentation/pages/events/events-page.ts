@@ -7,9 +7,26 @@ import { EventStore } from '../../stores/event.store';
 
 import { EventCard } from '../../components/event-card/event-card';
 
+import { MatButtonModule } from '@angular/material/button';
+
+import { MatIconModule } from '@angular/material/icon';
+
+import { MatFormFieldModule } from '@angular/material/form-field';
+
+import { MatInputModule } from '@angular/material/input';
+
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+
 @Component({
   selector: 'app-events-page',
-  imports: [EventCard],
+  imports: [
+    EventCard,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressBarModule
+  ],
   templateUrl: './events-page.html',
   styleUrl: './events-page.scss'
 })
