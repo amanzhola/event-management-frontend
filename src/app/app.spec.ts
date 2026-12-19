@@ -1,7 +1,13 @@
-
 import { TestBed } from '@angular/core/testing';
 
+import {
+  Router,
+  provideRouter
+} from '@angular/router';
+
 import { App } from './app';
+
+import { routes } from './app.routes';
 
 import {
   GREETING_SERVICE,
@@ -21,23 +27,21 @@ describe('App', () => {
   beforeEach(async () => {
 
     await TestBed.configureTestingModule({
+
       imports: [App],
+
       providers: [
+        provideRouter(routes),
+
         {
           provide: GREETING_SERVICE,
           useValue: greetingServiceStub
         },
+
         ...EVENT_PROVIDERS
       ]
+
     }).compileComponents();
-
-  });
-
-  it('should create the app', () => {
-
-    const fixture = TestBed.createComponent(App);
-
-    expect(fixture.componentInstance).toBeTruthy();
 
   });
 
@@ -47,95 +51,77 @@ describe('App', () => {
 
     await fixture.whenStable();
 
-    const compiled = fixture.nativeElement as HTMLElement;
+    const element =
+      fixture.nativeElement as HTMLElement;
 
     expect(
-      compiled.querySelector('h1')?.textContent
+      element.querySelector('h1')?.textContent
     ).toContain('Test greeting');
 
   });
 
-  it('should add and display an event', async () => {
+  it('should redirect root to events', async () => {
 
     const fixture = TestBed.createComponent(App);
 
     await fixture.whenStable();
 
-    const compiled = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
 
-    const buttons = compiled.querySelectorAll('button');
+    await router.navigateByUrl('/');
 
-    const addButton = Array.from(buttons).find(
-      button => button.textContent?.includes('Add sample event')
-    );
+    await fixture.whenStable();
 
-    expect(addButton).toBeDefined();
+    expect(router.url).toBe('/events');
 
-    addButton!.click();
+    expect(
+      fixture.nativeElement.querySelector(
+        'app-events-page'
+      )
+    ).not.toBeNull();
+
+  });
+
+  it('should navigate to about page', async () => {
+
+    const fixture = TestBed.createComponent(App);
+
+    await fixture.whenStable();
+
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/about');
+
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/about');
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'app-about-page'
+      )
+    ).not.toBeNull();
+
+  });
+
+  it('should render not found page', async () => {
+
+    const fixture = TestBed.createComponent(App);
+
+    await fixture.whenStable();
+
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/unknown');
 
     await fixture.whenStable();
 
     expect(
-      compiled.querySelector('.stat-label')?.textContent?.trim()
-    ).toBe('Total events:');
-
-    expect(
-      compiled.querySelector('.stat-value')?.textContent?.trim()
-    ).toBe('1');
-
-    expect(compiled.querySelector('article h3')?.textContent)
-      .toContain('Team Meeting');
+      fixture.nativeElement.querySelector(
+        'app-not-found-page'
+      )
+    ).not.toBeNull();
 
   });
 
-  it('should filter events using search query', async () => {
-   const fixture = TestBed.createComponent(App);
-
-   await fixture.whenStable();
-
-   const compiled = fixture.nativeElement as HTMLElement;
-
-   const addButton = Array.from(
-     compiled.querySelectorAll('button')
-   ).find(
-     button => button.textContent?.includes('Add sample event')
-   )!;
-
-   addButton.click();
-
-   await fixture.whenStable();
-
-   const input = compiled.querySelector(
-     'input[type="search"]'
-   ) as HTMLInputElement;
-
-   input.value = 'unknown';
-   input.dispatchEvent(new Event('input'));
-
-   await new Promise<void>(
-     resolve => setTimeout(resolve, 400)
-   );
-
-   await fixture.whenStable();
-
-   expect(compiled.querySelectorAll('article').length)
-     .toBe(0);
-
-   expect(compiled.textContent)
-     .toContain('No matching events.');
-
-   input.value = 'TEAM';
-   input.dispatchEvent(new Event('input'));
-
-   await new Promise<void>(
-     resolve => setTimeout(resolve, 400)
-   );
-
-   await fixture.whenStable();
-
-   expect(compiled.querySelectorAll('article').length)
-     .toBe(1);
-   });
-
 });
-
