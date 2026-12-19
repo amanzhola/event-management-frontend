@@ -40,20 +40,11 @@
 
 @for (event of filteredEvents(); track event.id) {
 
-  <article>
-
-    <h3>{{ event.title }}</h3>
-
-    <p>ID: {{ event.id }}</p>
-
-    <button
-      type="button"
-      [disabled]="loading()"
-      (click)="deleteEvent(event.id)">
-      Delete
-    </button>
-
-  </article>
+  <app-event-card
+    [event]="event"
+    [loading]="loading()"
+    (deleteRequested)="deleteEvent($event)">
+  </app-event-card>
 
 } @empty {
 

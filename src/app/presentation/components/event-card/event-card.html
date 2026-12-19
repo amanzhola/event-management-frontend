@@ -1,0 +1,14 @@
+<article>
+
+  <h3>{{ event().title }}</h3>
+
+  <p>ID: {{ event().id }}</p>
+
+  <button
+    type="button"
+    [disabled]="loading()"
+    (click)="requestDelete()">
+    Delete
+  </button>
+
+</article>

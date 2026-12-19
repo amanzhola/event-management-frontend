@@ -11,8 +11,13 @@ import {
   EventStore
 } from './presentation/stores/event.store';
 
+import {
+  EventCard
+} from './presentation/components/event-card/event-card';
+
 @Component({
   selector: 'app-root',
+  imports: [EventCard],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
