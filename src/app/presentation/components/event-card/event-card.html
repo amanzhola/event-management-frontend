@@ -1,14 +1,55 @@
 <article>
 
-  <h3>{{ event().title }}</h3>
+  <header>
 
-  <p>ID: {{ event().id }}</p>
+    <h3>{{ event().title }}</h3>
 
-  <button
-    type="button"
-    [disabled]="loading()"
-    (click)="requestDelete()">
-    Delete
-  </button>
+    <p>ID: {{ event().id }}</p>
+
+  </header>
+
+  @if (event().description; as description) {
+
+    <p>{{ description }}</p>
+
+  } @else {
+
+    <p>No description provided.</p>
+
+  }
+
+  <dl>
+
+    <dt>Start</dt>
+
+    <dd>
+      <time
+        [attr.datetime]="event().startAt.toISOString()">
+        {{ event().startAt | date:'dd.MM.yyyy HH:mm' }}
+      </time>
+    </dd>
+
+    <dt>End</dt>
+
+    <dd>
+      <time
+        [attr.datetime]="event().endAt.toISOString()">
+        {{ event().endAt | date:'dd.MM.yyyy HH:mm' }}
+      </time>
+    </dd>
+
+  </dl>
+
+  <footer>
+
+    <button
+      type="button"
+      [disabled]="loading()"
+      [attr.aria-label]="'Delete event ' + event().id"
+      (click)="requestDelete()">
+      Delete
+    </button>
+
+  </footer>
 
 </article>

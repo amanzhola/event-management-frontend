@@ -4,12 +4,17 @@ import {
   output
 } from '@angular/core';
 
+import {
+  DatePipe
+} from '@angular/common';
+
 import type {
   Event
 } from '../../../domain/models/event';
 
 @Component({
   selector: 'app-event-card',
+  imports: [DatePipe],
   templateUrl: './event-card.html',
   styleUrl: './event-card.scss'
 })
