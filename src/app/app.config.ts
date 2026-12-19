@@ -22,6 +22,8 @@ import {
   LocalStorageEventDataSource
 } from './data/data-sources/local-storage-event.data-source';
 
+import { provideHttpClient } from '@angular/common/http';
+
 export const appConfig: ApplicationConfig = {
 
   providers: [
@@ -29,6 +31,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
 
     provideRouter(routes),
+
+    provideHttpClient(),
 
     {
       provide: GREETING_SERVICE,
