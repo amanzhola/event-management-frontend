@@ -19,8 +19,8 @@ import {
 } from './core/di/event.tokens';
 
 import {
-  LocalStorageEventDataSource
-} from './data/data-sources/local-storage-event.data-source';
+  HttpEventDataSource
+} from './data/data-sources/http-event.data-source';
 
 import { provideHttpClient } from '@angular/common/http';
 
@@ -43,8 +43,7 @@ export const appConfig: ApplicationConfig = {
 
     {
       provide: EVENT_DATA_SOURCE,
-      useFactory: () =>
-      new LocalStorageEventDataSource(localStorage)
+      useClass: HttpEventDataSource
     }
 
   ]
