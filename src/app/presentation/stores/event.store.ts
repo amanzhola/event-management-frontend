@@ -33,6 +33,10 @@ import {
   DeleteEventUseCase
 } from '../../domain/use-cases/delete-event.use-case';
 
+import {
+  getErrorMessage
+} from '../../core/http/http-error-message';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -104,7 +108,7 @@ export class EventStore {
       );
     } catch (error) {
       this._error.set(
-        error instanceof Error ? error.message : String(error)
+        getErrorMessage(error)
       );
     } finally {
       this._loading.set(false);
@@ -127,7 +131,7 @@ export class EventStore {
 
     } catch (error) {
       this._error.set(
-        error instanceof Error ? error.message : String(error)
+        getErrorMessage(error)
       );
     } finally {
       this._loading.set(false);
@@ -149,7 +153,7 @@ export class EventStore {
 
     } catch (error) {
       this._error.set(
-        error instanceof Error ? error.message : String(error)
+        getErrorMessage(error)
       );
     } finally {
       this._loading.set(false);
