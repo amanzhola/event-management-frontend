@@ -34,7 +34,8 @@ import {
 } from '../../domain/use-cases/delete-event.use-case';
 
 import {
-  getErrorMessage
+  getErrorMessage,
+  isHttpNotFound
 } from '../../core/http/http-error-message';
 
 @Injectable({
@@ -142,21 +143,35 @@ export class EventStore {
   async deleteEvent(id: number): Promise<void> {
 
     this._loading.set(true);
+
     this._error.set(null);
 
     try {
+
       await this.deleteEventUseCase.execute(id);
 
-      this._events.update(
-        events => events.filter(event => event.id !== id)
+      this._events.update(events =>
+        events.filter(event => event.id !== id)
       );
 
     } catch (error) {
+
+      if (isHttpNotFound(error)) {
+
+        this._events.update(events =>
+          events.filter(event => event.id !== id)
+        );
+
+      }
+
       this._error.set(
         getErrorMessage(error)
       );
+
     } finally {
+
       this._loading.set(false);
+
     }
 
   }

@@ -10,6 +10,14 @@ import type {
   CreateEvent
 } from '../../domain/models/event';
 
+import { HttpErrorResponse } from '@angular/common/http';
+
+import { vi } from 'vitest';
+
+import {
+  DeleteEventUseCase
+} from '../../domain/use-cases/delete-event.use-case';
+
 describe('EventStore', () => {
 
   const sampleEvent: CreateEvent = {
@@ -24,6 +32,12 @@ describe('EventStore', () => {
     TestBed.configureTestingModule({
       providers: [...EVENT_PROVIDERS]
     });
+
+  });
+
+  afterEach(() => {
+
+    vi.restoreAllMocks();
 
   });
 
@@ -108,6 +122,83 @@ describe('EventStore', () => {
 
     expect(store.error())
       .toBe('Event title must not be empty');
+
+    expect(store.loading()).toBe(false);
+
+  });
+
+    it('should remove stale event when deletion returns HTTP 404', async () => {
+
+    const store = TestBed.inject(EventStore);
+
+    const deleteEventUseCase = TestBed.inject(
+      DeleteEventUseCase
+    );
+
+    await store.createEvent(sampleEvent);
+
+    const id = store.events()[0].id;
+
+    expect(store.eventCount()).toBe(1);
+
+    vi.spyOn(deleteEventUseCase, 'execute')
+      .mockRejectedValueOnce(
+        new HttpErrorResponse({
+          status: 404,
+          statusText: 'Not Found',
+          error: {
+            title: 'Event not found.',
+            status: 404,
+            detail: `Event with ID ${id} was not found.`
+          }
+        })
+      );
+
+    await store.deleteEvent(id);
+
+    expect(store.events()).toEqual([]);
+    expect(store.eventCount()).toBe(0);
+    expect(store.filteredEventCount()).toBe(0);
+
+    expect(store.error()).toBe(
+      `Event with ID ${id} was not found.`
+    );
+
+    expect(store.loading()).toBe(false);
+
+  });
+
+    it('should preserve event when deletion returns HTTP 500', async () => {
+
+    const store = TestBed.inject(EventStore);
+
+    const deleteEventUseCase = TestBed.inject(
+      DeleteEventUseCase
+    );
+
+    await store.createEvent(sampleEvent);
+
+    const event = store.events()[0];
+
+    expect(store.eventCount()).toBe(1);
+
+    vi.spyOn(deleteEventUseCase, 'execute')
+      .mockRejectedValueOnce(
+        new HttpErrorResponse({
+          status: 500,
+          statusText: 'Internal Server Error'
+        })
+      );
+
+    await store.deleteEvent(event.id);
+
+    expect(store.events()).toEqual([event]);
+    expect(store.eventCount()).toBe(1);
+    expect(store.filteredEventCount()).toBe(1);
+
+    expect(store.error()).toBe(
+      'Server error. Please try again later.'
+    );
 
     expect(store.loading()).toBe(false);
 

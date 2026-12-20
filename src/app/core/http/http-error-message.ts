@@ -96,3 +96,13 @@ export function getErrorMessage(
   return 'An unexpected error occurred.';
 
 }
+
+export function isHttpNotFound(
+  error: unknown
+): boolean {
+
+  return error instanceof HttpErrorResponse &&
+    error.status === 404;
+
+}
+

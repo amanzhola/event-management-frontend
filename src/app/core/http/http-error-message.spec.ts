@@ -9,7 +9,8 @@ import {
 } from 'vitest';
 
 import {
-  getErrorMessage
+  getErrorMessage,
+  isHttpNotFound
 } from './http-error-message';
 
 describe('getErrorMessage', () => {
@@ -173,6 +174,41 @@ describe('getErrorMessage', () => {
     expect(
       getErrorMessage(null)
     ).toBe('An unexpected error occurred.');
+
+  });
+
+});
+
+describe('isHttpNotFound', () => {
+
+  it('should return true for HTTP 404', () => {
+
+    const error = new HttpErrorResponse({
+      status: 404
+    });
+
+    expect(isHttpNotFound(error)).toBe(true);
+
+  });
+
+  it.each([0, 400, 401, 403, 409, 500, 503])(
+    'should return false for HTTP status %i',
+    (status) => {
+
+      const error = new HttpErrorResponse({
+        status
+      });
+
+      expect(isHttpNotFound(error)).toBe(false);
+
+    }
+  );
+
+  it('should return false for standard errors', () => {
+
+    expect(
+      isHttpNotFound(new Error('Not found'))
+    ).toBe(false);
 
   });
 
